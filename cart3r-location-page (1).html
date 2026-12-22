@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CART3R | مشاركة الموقع</title>
+<style>
+:root{color-scheme:dark}*{box-sizing:border-box}body{margin:0;background:#090d0b;color:#f5f7f5;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center;padding:22px}
+main{width:min(100%,520px);background:#111a14;border:1px solid #294332;border-radius:22px;padding:28px;box-shadow:0 18px 60px #0008}
+h1{margin:0 0 8px;color:#a7f3bd;font-size:30px}p{color:#c4cec6;line-height:1.8}
+button,a{display:inline-block;border:0;border-radius:12px;padding:13px 18px;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}
+button{background:#8ee5a7;color:#092010}a{background:#263b2c;color:#e5ffeb;margin:8px 0}
+#status{margin-top:18px;padding:13px;background:#0b120d;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+small{display:block;color:#9aab9e;margin-top:18px;line-height:1.7}
+</style>
+</head>
+<body>
+<main>
+<h1>CART3R</h1>
+<p>مشاركة الموقع بموافقتك. اضغط الزر للسماح للمتصفح بطلب موقعك، ولن تتم مشاركة أي شيء تلقائياً.</p>
+<button id="locate">اعرض موقعي</button>
+<div id="status" aria-live="polite">بانتظار موافقتك على طلب الموقع.</div>
+<div id="links" hidden>
+<a id="map" target="_blank" rel="noopener">افتح الموقع في خرائط Google</a>
+<a id="share" href="#">مشاركة الرابط</a>
+</div>
+<small>لن يظهر موقعك إلا بعد موافقتك على إذن الموقع في جهازك. يمكنك إغلاق الصفحة دون مشاركة موقعك.</small>
+</main>
+<script>
+const statusBox=document.getElementById('status');
+const links=document.getElementById('links');
+document.getElementById('locate').addEventListener('click',()=>{
+ if(!navigator.geolocation){statusBox.textContent='المتصفح لا يدعم تحديد الموقع.';return;}
+ statusBox.textContent='جارٍ طلب إذن الموقع من المتصفح…';
+ navigator.geolocation.getCurrentPosition(pos=>{
+  const lat=pos.coords.latitude.toFixed(6), lon=pos.coords.longitude.toFixed(6);
+  const url=`https://www.google.com/maps?q=${lat},${lon}`;
+  statusBox.textContent=`تم تحديد موقعك بعد موافقتك.\nالإحداثيات: ${lat}, ${lon}`;
+  document.getElementById('map').href=url;
+  document.getElementById('share').onclick=async e=>{
+   e.preventDefault();
+   const text=`موقعي على خرائط Google: ${url}`;
+   if(navigator.share){try{await navigator.share({title:'موقعي',text,url});}catch(_){}}
+   else if(navigator.clipboard){await navigator.clipboard.writeText(text);statusBox.textContent+='\\nتم نسخ رابط الموقع.';}
+   else {statusBox.textContent+='\\nانسخ الرابط من زر خرائط Google.';}
+  };
+  links.hidden=false;
+ },err=>{
+  statusBox.textContent=err.code===1?'لم تسمح بالوصول للموقع. لن تتم مشاركته.': 'تعذر تحديد الموقع. تحقق من تشغيل الموقع وحاول مرة أخرى.';
+ },{enableHighAccuracy:true,timeout:15000,maximumAge:0});
+});
+</script>
+</body>
+</html>
